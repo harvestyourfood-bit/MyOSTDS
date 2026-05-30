@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>MyOSTDS — Project Feasibility Tool</title>
+<meta name="description" content="Upload your project plans and answer guided questions to generate a preliminary septic/OSTDS feasibility screening." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =======================================================
+   MyOSTDS — Project Feasibility Tool (internal SaaS app)
+   Reuses the landing page design language
+   ======================================================= */
+:root{
+  --bg:#FAFAF7; --bg-alt:#F4F3EE; --surface:#FFFFFF;
+  --ink:#0A1628; --ink-2:#1F2937; --muted:#5B6470; --muted-2:#8A93A0;
+  --line:#E8E6DF; --line-2:#EFEDE6;
+  --teal:#0E7C7B; --teal-2:#14B8A6; --teal-soft:#E6F4F3;
+  --green:#10B981; --green-soft:#E6F7EF;
+  --amber:#D97706; --amber-soft:#FEF3E2;
+  --red:#DC2626; --red-soft:#FDECEC;
+  --navy:#0B1B2B; --navy-2:#122436; --navy-3:#1A2E44;
+  --radius-sm:10px; --radius:16px; --radius-lg:22px; --radius-xl:28px;
+  --shadow-1:0 1px 2px rgba(10,22,40,.04), 0 1px 3px rgba(10,22,40,.04);
+  --shadow-2:0 4px 14px rgba(10,22,40,.06), 0 1px 3px rgba(10,22,40,.04);
+  --shadow-3:0 20px 60px -20px rgba(10,22,40,.18), 0 8px 20px -10px rgba(10,22,40,.08);
+  --display:'Fraunces', ui-serif, Georgia, serif;
+  --body:'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--body);font-weight:400;color:var(--ink);background:var(--bg-alt);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;line-height:1.55;font-size:16px}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+h1,h2,h3,h4{font-family:var(--display);font-weight:500;letter-spacing:-0.02em;margin:0;line-height:1.1}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;
+  border-radius:999px;font-weight:600;font-size:14.5px;letter-spacing:-0.01em;
+  transition:transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease, border-color .2s ease;white-space:nowrap}
+.btn-primary{background:var(--ink);color:#fff;box-shadow:var(--shadow-2)}
+.btn-primary:hover{background:#000;transform:translateY(-1px);box-shadow:var(--shadow-3)}
+.btn-teal{background:var(--teal);color:#fff;box-shadow:var(--shadow-2)}
+.btn-teal:hover{background:#0a6261;transform:translateY(-1px);box-shadow:var(--shadow-3)}
+.btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:#cdd6d3;transform:translateY(-1px);box-shadow:var(--shadow-2)}
+.btn-sm{height:38px;padding:0 16px;font-size:13.5px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* ===================== APP HEADER ===================== */
+.appbar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,0.86);
+  backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);
+  border-bottom:1px solid var(--line)}
+.appbar-inner{display:flex;align-items:center;gap:20px;height:64px;padding:0 22px;max-width:1500px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-0.02em;font-size:17px;flex-shrink:0}
+.logo-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--teal) 0%,#0a6261 100%);
+  display:grid;place-items:center;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 8px rgba(14,124,123,.25)}
+.logo-mark svg{width:16px;height:16px}
+.logo i{font-style:normal;color:var(--teal);font-weight:700}
+
+/* property selector */
+.propsel{position:relative}
+.propsel-btn{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px 0 12px;background:var(--bg);
+  border:1px solid var(--line);border-radius:12px;font-size:13.5px;font-weight:600;color:var(--ink-2);max-width:280px}
+.propsel-btn:hover{border-color:#cdd6d3}
+.propsel-btn .ph{width:26px;height:26px;border-radius:8px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;flex-shrink:0}
+.propsel-btn .ph svg{width:14px;height:14px}
+.propsel-btn .pt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.propsel-btn .cv{color:var(--muted-2);margin-left:2px}
+.propsel-menu{position:absolute;top:48px;left:0;min-width:280px;background:#fff;border:1px solid var(--line);
+  border-radius:14px;box-shadow:var(--shadow-3);padding:6px;display:none;z-index:70}
+.propsel-menu.open{display:block;animation:pop .16s ease}
+@keyframes pop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.propsel-item{display:flex;flex-direction:column;gap:1px;padding:10px 12px;border-radius:10px;cursor:pointer}
+.propsel-item:hover{background:var(--bg-alt)}
+.propsel-item.active{background:var(--teal-soft)}
+.propsel-item .pa{font-size:13.5px;font-weight:600;color:var(--ink)}
+.propsel-item .pm{font-size:12px;color:var(--muted)}
+
+.appnav{display:flex;align-items:center;gap:4px;margin-left:8px;overflow-x:auto;scrollbar-width:none}
+.appnav::-webkit-scrollbar{display:none}
+.appnav a{font-size:14px;font-weight:600;color:var(--muted);padding:8px 14px;border-radius:10px;white-space:nowrap}
+.appnav a:hover{color:var(--ink);background:var(--bg-alt)}
+.appnav a.active{color:var(--teal);background:var(--teal-soft)}
+.appbar-right{margin-left:auto;display:flex;align-items:center;gap:14px;flex-shrink:0}
+.bell{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--muted);border:1px solid var(--line);background:#fff}
+.bell:hover{color:var(--ink)}
+.bell svg{width:17px;height:17px}
+.avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--navy-3),var(--navy));
+  color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;box-shadow:var(--shadow-2)}
+
+/* ===================== APP LAYOUT ===================== */
+.shell{display:grid;grid-template-columns:268px 1fr;max-width:1500px;margin:0 auto;min-height:calc(100vh - 64px)}
+
+/* ---- navy step sidebar ---- */
+.rail{background:var(--navy);color:#fff;padding:26px 18px 28px;position:sticky;top:64px;height:calc(100vh - 64px);overflow-y:auto}
+.rail-title{font-family:var(--display);font-size:21px;font-weight:500;letter-spacing:-0.02em;color:#fff;margin-bottom:4px}
+.rail-sub{font-size:12.5px;color:#9fb0c0;margin-bottom:22px;line-height:1.5}
+.rail-prog{height:5px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin-bottom:22px}
+.rail-prog span{display:block;height:100%;width:14%;background:linear-gradient(90deg,#5EEAD4,var(--teal-2));border-radius:99px;transition:width .4s ease}
+.steps{display:flex;flex-direction:column;gap:2px;position:relative}
+.snav{display:flex;align-items:center;gap:13px;padding:11px 12px;border-radius:12px;text-align:left;width:100%;
+  color:#c4d0db;font-size:14px;font-weight:500;transition:background .18s ease, color .18s ease;position:relative}
+.snav:hover{background:rgba(255,255,255,.06);color:#fff}
+.snav.active{background:rgba(20,184,166,.16);color:#fff;font-weight:600}
+.snav .num{width:26px;height:26px;border-radius:50%;border:1.6px solid rgba(255,255,255,.22);
+  display:grid;place-items:center;font-size:12px;font-weight:700;flex-shrink:0;color:#c4d0db;transition:all .18s ease}
+.snav.active .num{background:var(--teal-2);border-color:var(--teal-2);color:#062b2a}
+.snav.done .num{background:rgba(20,184,166,.18);border-color:var(--teal-2);color:#5EEAD4}
+.snav .num svg{width:13px;height:13px}
+.rail-foot{margin-top:26px;padding:14px;background:var(--navy-2);border:1px solid var(--navy-3);border-radius:14px}
+.rail-foot .rl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7f93a5}
+.rail-foot .rv{font-size:13px;color:#dbe4ec;margin-top:6px;line-height:1.5}
+
+/* ---- main content ---- */
+.main{padding:30px 38px 60px;min-width:0}
+.main-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:24px}
+.main-head .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.main-head .eyebrow::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.main-head h1{font-size:clamp(26px,3vw,34px);font-weight:400;letter-spacing:-0.03em}
+.main-head p{color:var(--muted);font-size:15px;margin-top:8px;max-width:620px;line-height:1.55}
+.nav-btns{display:flex;gap:10px;flex-shrink:0}
+
+.panel{display:none;animation:fade .35s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-1)}
+.card-pad{padding:26px 28px}
+.card + .card{margin-top:18px}
+.card-title{font-family:var(--body);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+
+/* ---- project type cards ---- */
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:14px}
+.type{display:flex;align-items:flex-start;gap:14px;text-align:left;background:#fff;border:1px solid var(--line);
+  border-radius:16px;padding:18px;transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;cursor:pointer}
+.type:hover{border-color:#cbd6d4;transform:translateY(-2px);box-shadow:var(--shadow-2)}
+.type.sel{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,124,123,.12)}
+.type .ic{width:42px;height:42px;border-radius:12px;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;flex-shrink:0;transition:all .18s}
+.type .ic svg{width:20px;height:20px}
+.type.sel .ic{background:var(--teal);color:#fff}
+.type .tt{font-size:15px;font-weight:600;color:var(--ink);letter-spacing:-0.01em;line-height:1.25}
+.type .ts{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.type .chk{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex-shrink:0;transition:all .18s}
+.type.sel .chk{background:var(--teal);border-color:var(--teal);color:#fff}
+.type .chk svg{width:12px;height:12px;opacity:0;transition:opacity .18s}
+.type.sel .chk svg{opacity:1}
+
+/* ---- forms ---- */
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:18px}
+.field label{font-size:13px;font-weight:600;color:var(--ink-2)}
+.field input,.field select,.field textarea{height:50px;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;
+  padding:0 16px;font-size:15px;color:var(--ink);transition:border-color .15s ease, box-shadow .15s ease;-webkit-appearance:none;appearance:none}
+.field textarea{height:auto;min-height:84px;padding:14px 16px;line-height:1.5;resize:vertical}
+.field select{padding-right:42px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235B6470' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 15px center}
+.field input::placeholder{color:var(--muted-2)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px rgba(14,124,123,.1)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid2 .field{margin-bottom:18px}
+
+/* ---- upload ---- */
+.dropzone{border:2px dashed #cfd6cf;border-radius:18px;background:var(--bg);padding:38px 24px;text-align:center;
+  transition:border-color .18s ease, background .18s ease;cursor:pointer}
+.dropzone:hover,.dropzone.drag{border-color:var(--teal);background:var(--teal-soft)}
+.dropzone .di{width:54px;height:54px;border-radius:15px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow-2);
+  display:grid;place-items:center;margin:0 auto 14px;color:var(--teal)}
+.dropzone .di svg{width:24px;height:24px}
+.dropzone h4{font-family:var(--display);font-size:19px;font-weight:500;margin-bottom:5px}
+.dropzone p{font-size:13.5px;color:var(--muted)}
+.dropzone .browse{color:var(--teal);font-weight:700;text-decoration:underline}
+.fmt-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.fmt-chip{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 10px}
+
+.filelist{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.filerow{display:flex;align-items:center;gap:14px;background:var(--bg-alt);border:1px solid var(--line-2);border-radius:14px;padding:12px 14px}
+.filerow .fic{width:40px;height:40px;border-radius:10px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--teal);flex-shrink:0}
+.filerow .fic svg{width:18px;height:18px}
+.filerow .fmeta{min-width:0;flex:1}
+.filerow .fn{font-size:13.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filerow .fs{font-size:11.5px;color:var(--muted);margin-top:2px}
+.fileprog{height:5px;background:#E1DED5;border-radius:99px;overflow:hidden;margin-top:7px}
+.fileprog span{display:block;height:100%;width:0;background:linear-gradient(90deg,#5EEAD4,var(--teal));border-radius:99px;transition:width .2s linear}
+.filerow .fcat{height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:12.5px;padding:0 28px 0 10px;color:var(--ink-2);
+  -webkit-appearance:none;appearance:none;cursor:pointer;flex-shrink:0;max-width:150px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235B6470' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+.frm{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--muted-2);flex-shrink:0}
+.frm:hover{color:var(--red);background:var(--red-soft)}
+.frm svg{width:15px;height:15px}
+
+.stat{font-size:11px;font-weight:700;letter-spacing:.03em;padding:5px 10px;border-radius:99px;white-space:nowrap;flex-shrink:0}
+.stat.uploaded{background:var(--green-soft);color:#0a6240;border:1px solid #B7E2D0}
+.stat.review{background:var(--amber-soft);color:#92400E;border:1px solid #F5D9A8}
+.stat.missing{background:var(--red-soft);color:#991B1B;border:1px solid #F5BFBF}
+.stat.recommended{background:var(--bg-alt);color:var(--muted);border:1px solid var(--line)}
+
+/* checklist */
+.checklist{display:flex;flex-direction:column;gap:8px}
+.chkrow{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;transition:border-color .15s ease}
+.chkrow:hover{border-color:#cdd6d3}
+.chkrow .ci{width:34px;height:34px;border-radius:9px;background:var(--bg-alt);color:var(--muted);display:grid;place-items:center;flex-shrink:0}
+.chkrow .ci svg{width:16px;height:16px}
+.chkrow.up .ci{background:var(--green-soft);color:var(--green)}
+.chkrow .cn{font-size:13.5px;font-weight:600;color:var(--ink-2);flex:1}
+.chkrow .crit{font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--red);text-transform:uppercase;margin-right:4px}
+
+/* AI review queue */
+.aiq{background:linear-gradient(180deg,#0E2030,#0B1B2B);color:#fff;border-radius:18px;padding:24px 26px;border:1px solid var(--navy-3)}
+.aiq-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.aiq-head .sp{width:34px;height:34px;border-radius:10px;background:rgba(20,184,166,.18);color:#5EEAD4;display:grid;place-items:center}
+.aiq-head .sp svg{width:18px;height:18px}
+.aiq-head h4{font-family:var(--display);font-size:18px;font-weight:500;color:#fff}
+.aiq-sub{font-size:12.5px;color:#9fb0c0;margin-bottom:18px;line-height:1.5}
+.aiq-stages{display:flex;flex-direction:column;gap:3px}
+.stage{display:flex;align-items:center;gap:13px;padding:11px 12px;border-radius:11px;font-size:13.5px;color:#c4d0db;transition:background .2s ease}
+.stage.run{background:rgba(20,184,166,.1);color:#fff}
+.stage.done{color:#e6eef4}
+.stage .sd{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.2);display:grid;place-items:center;flex-shrink:0}
+.stage.run .sd{border-color:transparent}
+.stage.done .sd{background:var(--teal-2);border-color:var(--teal-2);color:#062b2a}
+.stage .sd svg{width:13px;height:13px}
+.spinner{width:16px;height:16px;border:2px solid rgba(94,234,212,.3);border-top-color:#5EEAD4;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.aiq-result{margin-top:16px;padding-top:16px;border-top:1px solid var(--navy-3);display:none}
+.aiq-result.show{display:block;animation:fade .3s ease}
+.aiq-result .arl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7f93a5;margin-bottom:10px}
+.aiq-tags{display:flex;flex-wrap:wrap;gap:8px}
+.aiq-tag{font-size:12px;font-weight:600;background:rgba(255,255,255,.07);border:1px solid var(--navy-3);border-radius:99px;padding:6px 12px;color:#dbe4ec}
+.aiq-tag.flag{background:rgba(217,119,6,.16);border-color:rgba(217,119,6,.4);color:#fcd9a0}
+
+/* ---- result dashboard ---- */
+.result{border:1px solid var(--line);border-radius:var(--radius-lg);overflow:hidden;background:#fff;box-shadow:var(--shadow-1)}
+.result-top{padding:26px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.result-top.feasible{background:linear-gradient(180deg,var(--green-soft),#fff)}
+.result-top.review{background:linear-gradient(180deg,var(--amber-soft),#fff)}
+.result-top.high{background:linear-gradient(180deg,var(--red-soft),#fff)}
+.rstatus{display:flex;align-items:center;gap:16px;min-width:0}
+.rstatus .dot{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;flex-shrink:0;box-shadow:var(--shadow-2)}
+.rstatus .dot svg{width:27px;height:27px;color:#fff}
+.feasible .dot{background:var(--green)} .review .dot{background:var(--amber)} .high .dot{background:var(--red)}
+.rstatus .rl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.rstatus .rv{font-family:var(--display);font-size:clamp(21px,2.4vw,27px);font-weight:500;letter-spacing:-0.02em;line-height:1.12;margin-top:3px}
+.rconf{text-align:right;flex-shrink:0}
+.rconf .cl{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.rconf .cv{font-size:18px;font-weight:700;margin-top:3px}
+.rconf .cbar{width:130px;height:6px;border-radius:99px;background:#E8E6DF;overflow:hidden;margin-top:8px;margin-left:auto}
+.rconf .cbar span{display:block;height:100%;border-radius:99px;background:var(--teal);transition:width .6s ease}
+.result-body{padding:24px 28px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.rblock h5{font-family:var(--body);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.rblock.full{grid-column:1/-1}
+.li{display:flex;gap:10px;align-items:flex-start;background:var(--bg-alt);border:1px solid var(--line-2);border-radius:12px;padding:12px 14px;font-size:13.5px;color:var(--ink-2);margin-bottom:8px;line-height:1.5}
+.li:last-child{margin-bottom:0}
+.li svg{width:16px;height:16px;flex-shrink:0;margin-top:2px}
+.li.risk svg{color:var(--red)} .li.warn svg{color:var(--amber)} .li.doc svg{color:var(--muted)} .li.ok svg{color:var(--green)} .li.reg svg{color:var(--teal)}
+.rnext{background:var(--teal-soft);border:1px solid #B7E2DF;border-radius:14px;padding:16px 18px}
+.rnext .lbl{font-size:11px;font-weight:700;color:var(--teal);letter-spacing:.08em;text-transform:uppercase}
+.rnext .txt{font-size:14.5px;margin-top:6px;color:#0a4f4e;line-height:1.55;font-weight:600}
+.empty{text-align:center;padding:50px 24px;color:var(--muted)}
+.empty svg{width:40px;height:40px;color:var(--muted-2);margin:0 auto 14px}
+.empty h4{font-family:var(--display);font-size:20px;font-weight:500;color:var(--ink);margin-bottom:6px}
+
+/* ---- roadmap ---- */
+.road{display:grid;gap:0}
+.road-item{display:flex;gap:18px;padding-bottom:22px;position:relative}
+.road-item:last-child{padding-bottom:0}
+.road-item::before{content:"";position:absolute;left:18px;top:40px;bottom:0;width:2px;background:var(--line)}
+.road-item:last-child::before{display:none}
+.road-num{width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid var(--teal);color:var(--teal);font-weight:700;font-size:15px;display:grid;place-items:center;flex-shrink:0;z-index:1}
+.road-txt h6{font-family:var(--body);font-size:15.5px;font-weight:700;color:var(--ink);margin:7px 0 4px;letter-spacing:-0.01em}
+.road-txt p{font-size:13.5px;color:var(--muted);line-height:1.55}
+
+/* ---- export report ---- */
+.report{background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow-2);overflow:hidden}
+.report-head{padding:28px 30px;background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.report-head .rh-eye{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#7fd9d3}
+.report-head h3{font-family:var(--display);font-size:24px;font-weight:500;color:#fff;margin-top:6px}
+.report-head .rh-meta{font-size:12.5px;color:#9fb0c0;margin-top:6px}
+.report-badge{font-size:12px;font-weight:700;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff}
+.report-body{padding:26px 30px}
+.rsec{margin-bottom:24px}
+.rsec:last-child{margin-bottom:0}
+.rsec h5{font-family:var(--body);font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line-2)}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.kv .k{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.kv .v{font-size:14px;color:var(--ink-2);margin-top:3px;font-weight:500}
+.report-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+
+.disclaimer{margin-top:18px;padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:14px;font-size:12px;color:var(--muted);line-height:1.6}
+.disclaimer strong{color:var(--ink-2)}
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width:1080px){
+  .shell{grid-template-columns:1fr}
+  .rail{position:static;height:auto;border-bottom:1px solid var(--navy-3)}
+  .steps{flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:6px;scrollbar-width:none}
+  .steps::-webkit-scrollbar{display:none}
+  .snav{flex-direction:column;gap:6px;min-width:96px;text-align:center;font-size:12px;padding:12px 8px}
+  .snav .num{margin:0 auto}
+  .road-item::before, .steps::before{display:none}
+  .rail-foot{display:none}
+}
+@media (max-width:720px){
+  .main{padding:24px 18px 50px}
+  .grid2{grid-template-columns:1fr}
+  .result-body{grid-template-columns:1fr}
+  .kv{grid-template-columns:1fr}
+  .appnav{display:none}
+  .result-top{flex-direction:column;align-items:flex-start}
+  .rconf{text-align:left}.rconf .cbar{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== APP HEADER ===================== -->
+<header class="appbar">
+  <div class="appbar-inner">
+    <a class="logo" href="index.html">
+      <span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></span>
+      <span><b>My</b><i>OSTDS</i></span>
+    </a>
+
+    <div class="propsel">
+      <button class="propsel-btn" id="propBtn" aria-haspopup="true" aria-expanded="false">
+        <span class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg></span>
+        <span class="pt" id="propLabel">1247 Coral Way, Miami</span>
+        <svg class="cv" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="propsel-menu" id="propMenu" role="menu">
+        <div class="propsel-item active" data-prop="1247 Coral Way, Miami" data-county="Miami-Dade"><span class="pa">1247 Coral Way, Miami</span><span class="pm">Miami-Dade · 3 BR · Active monitoring</span></div>
+        <div class="propsel-item" data-prop="884 NE 91st St, Miami Shores" data-county="Miami-Dade"><span class="pa">884 NE 91st St, Miami Shores</span><span class="pm">Miami-Dade · 4 BR · Needs records</span></div>
+        <div class="propsel-item" data-prop="305 Tigertail Ave, Coconut Grove" data-county="Miami-Dade"><span class="pa">305 Tigertail Ave, Coconut Grove</span><span class="pm">Miami-Dade · 2 BR · Resale prep</span></div>
+      </div>
+    </div>
+
+    <nav class="appnav">
+      <a href="index.html#dashboard">Dashboard</a>
+      <a href="#" id="navDocs">Documents</a>
+      <a href="#" class="active" aria-current="page">Feasibility Tool</a>
+      <a href="#" id="navReports">Reports</a>
+    </nav>
+
+    <div class="appbar-right">
+      <button class="bell" title="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+      <div class="avatar" title="Account">GV</div>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== SHELL ===================== -->
+<div class="shell">
+
+  <!-- navy step rail -->
+  <aside class="rail">
+    <div class="rail-title">Feasibility Tool</div>
+    <div class="rail-sub">Preliminary OSTDS project screening · Chapter 62-6, F.A.C.</div>
+    <div class="rail-prog"><span id="railProg"></span></div>
+    <nav class="steps" id="steps">
+      <button class="snav active" data-step="1"><span class="num">1</span> Project Type</button>
+      <button class="snav" data-step="2"><span class="num">2</span> Property Details</button>
+      <button class="snav" data-step="3"><span class="num">3</span> Upload Plans</button>
+      <button class="snav" data-step="4"><span class="num">4</span> Septic System Info</button>
+      <button class="snav" data-step="5"><span class="num">5</span> AI Screening</button>
+      <button class="snav" data-step="6"><span class="num">6</span> Permit Roadmap</button>
+      <button class="snav" data-step="7"><span class="num">7</span> Export Report</button>
+    </nav>
+    <div class="rail-foot">
+      <div class="rl">Property</div>
+      <div class="rv" id="railProp">1247 Coral Way, Miami<br>Miami-Dade County</div>
+    </div>
+  </aside>
+
+  <!-- main content -->
+  <main class="main">
+
+    <!-- ===== STEP 1: PROJECT TYPE ===== -->
+    <section class="panel active" data-step="1">
+      <div class="main-head">
+        <div>
+          <span class="eyebrow">Step 1 of 7</span>
+          <h1>What are you planning?</h1>
+          <p>Choose the project you're evaluating. We'll screen it against your system's permitted capacity and site constraints.</p>
+        </div>
+        <div class="nav-btns"><button class="btn btn-teal" data-go="2" id="s1next" disabled>Continue &rarr;</button></div>
+      </div>
+      <div class="card card-pad">
+        <div class="types" id="types">
+          <button class="type" data-type="bedroom"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h20M4 12V6h16v6M4 18h16"/></svg></span><span><span class="tt">Add a bedroom</span><span class="ts">New sleeping space</span></span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></button>
+          <button class="type" data-type="living"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg></span><span><span class="tt">Add living area</span><span class="ts">Enclose or expand interior</span></span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></button>
+          <button class="type" data-type="pool"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/><path d="M2 18c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/></svg></span><span><span class="tt">Build a pool</span><span class="ts">In-ground or above-ground</span></span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></button>
+          <button class="type" data-type="driveway"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></span><span><span class="tt">Add driveway / pavers</span><span class="ts">Hardscape or vehicle surface</span></span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></button>
+          <button class="type" data-type="adu"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-5 7 5v11"/></svg></span><span><span class="tt">Detached structure / ADU</span><span class="ts">Guest unit, garage, shed</span></span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></button>
+          <button class="type" data-type="resale"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span><span><span class="tt">Sell or refinance</span><span class="ts">Transaction readiness</span></span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></button>
+          <button class="type" data-type="changeuse"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span><span><span class="tt">Change use / open business</span><span class="ts">Occupancy or commercial</span></span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></button>
+          <button class="type" data-type="sewer"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span><span><span class="tt">Connect to sewer / abandon septic</span><span class="ts">Decommission OSTDS</span></span><span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STEP 2: PROPERTY DETAILS ===== -->
+    <section class="panel" data-step="2">
+      <div class="main-head">
+        <div><span class="eyebrow">Step 2 of 7</span><h1>Property details</h1><p>Confirm the parcel and the project's basic parameters. Prefilled from your property profile.</p></div>
+        <div class="nav-btns"><button class="btn btn-ghost" data-go="1">&larr; Back</button><button class="btn btn-teal" data-go="3">Continue &rarr;</button></div>
+      </div>
+      <div class="card card-pad">
+        <div class="field"><label>Property address</label><input type="text" id="f_address" value="1247 Coral Way, Miami, FL 33145"></div>
+        <div class="grid2">
+          <div class="field"><label>County</label><select id="f_county"><option>Miami-Dade</option><option>Broward</option><option>Palm Beach</option><option>Monroe</option><option>Collier</option><option>Lee</option><option>Hillsborough</option><option>Orange</option><option>Duval</option><option>Other</option></select></div>
+          <div class="field"><label>Parcel Folio Number</label><input type="text" id="f_folio" value="03-4117-009-1180" placeholder="00-0000-000-0000"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Lot size</label><input type="text" id="f_lot" value="7,500 sq ft" placeholder="e.g. 0.25 acre"></div>
+          <div class="field"><label>Public water or private well?</label><select id="f_water"><option>Public water</option><option>Private well</option></select></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Current permitted bedrooms</label><select id="f_current"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>
+          <div class="field"><label>Proposed bedrooms (after project)</label><select id="f_proposed"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option></select></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Public sewer available nearby?</label><select id="f_sewer"><option>No</option><option>Yes</option><option selected>Unknown</option></select></div>
+          <div class="field"><label>Flood-prone area?</label><select id="f_flood"><option>No</option><option>Yes</option><option selected>Unknown</option></select></div>
+        </div>
+        <div class="field"><label>Nearby canal, lake, wetland, easement, or well?</label><select id="f_bodies"><option>No</option><option>Yes</option><option selected>Unknown</option></select></div>
+      </div>
+    </section>
+
+    <!-- ===== STEP 3: UPLOAD PLANS ===== -->
+    <section class="panel" data-step="3">
+      <div class="main-head">
+        <div><span class="eyebrow">Step 3 of 7</span><h1>Upload your plans</h1><p>The more you provide, the sharper the screening. Drag files in or browse — we'll route them to the right document slots.</p></div>
+        <div class="nav-btns"><button class="btn btn-ghost" data-go="2">&larr; Back</button><button class="btn btn-teal" data-go="4">Continue &rarr;</button></div>
+      </div>
+
+      <div class="card card-pad">
+        <div class="card-title">Upload</div>
+        <div class="dropzone" id="dropzone">
+          <div class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+          <h4>Drag &amp; drop your documents</h4>
+          <p>or <span class="browse">browse your files</span> — survey, site plan, building plans, permit, as-built &amp; more</p>
+          <div class="fmt-chips"><span class="fmt-chip">PDF</span><span class="fmt-chip">JPG</span><span class="fmt-chip">PNG</span><span class="fmt-chip">HEIC</span><span class="fmt-chip">DWG</span></div>
+        </div>
+        <input type="file" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.heic,.dwg" style="display:none">
+        <div class="filelist" id="fileList"></div>
+      </div>
+
+      <div class="card card-pad">
+        <div class="card-title">Document checklist</div>
+        <div class="checklist" id="checklist"></div>
+      </div>
+
+      <div class="card card-pad" style="background:transparent;border:none;box-shadow:none;padding-left:0;padding-right:0">
+        <div class="aiq">
+          <div class="aiq-head">
+            <span class="sp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></span>
+            <h4>AI Plan Review Queue</h4>
+          </div>
+          <p class="aiq-sub">Simulated document parsing. In production this reads your uploads to detect proposed work and possible septic conflicts.</p>
+          <div class="aiq-stages" id="aiStages">
+            <div class="stage" data-stage><span class="sd"></span> Reading uploaded plans</div>
+            <div class="stage" data-stage><span class="sd"></span> Detecting proposed improvements</div>
+            <div class="stage" data-stage><span class="sd"></span> Checking for septic tank / drainfield conflicts</div>
+            <div class="stage" data-stage><span class="sd"></span> Reviewing bedroom count / flow impact</div>
+            <div class="stage" data-stage><span class="sd"></span> Identifying missing documents</div>
+            <div class="stage" data-stage><span class="sd"></span> Preparing preliminary guidance</div>
+          </div>
+          <div style="margin-top:16px"><button class="btn btn-teal btn-sm" id="runAi">Run AI plan review</button></div>
+          <div class="aiq-result" id="aiResult"><div class="arl">Detected by review</div><div class="aiq-tags" id="aiTags"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STEP 4: SEPTIC SYSTEM INFO ===== -->
+    <section class="panel" data-step="4">
+      <div class="main-head">
+        <div><span class="eyebrow">Step 4 of 7</span><h1>Septic system info</h1><p>What you know about the existing OSTDS. "Not sure" is a valid answer — it just lowers confidence and flags records to chase.</p></div>
+        <div class="nav-btns"><button class="btn btn-ghost" data-go="3">&larr; Back</button><button class="btn btn-teal" data-go="5">Run screening &rarr;</button></div>
+      </div>
+      <div class="card card-pad">
+        <div class="grid2">
+          <div class="field"><label>Do you know where the septic tank is?</label><select id="f_tank"><option>Yes, exact</option><option selected>Approximate</option><option>No</option></select></div>
+          <div class="field"><label>Do you know where the drainfield is?</label><select id="f_drainfield"><option>Yes, exact</option><option>Approximate</option><option selected>No</option></select></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Do you have an existing OSTDS permit?</label><select id="f_permit"><option>Yes</option><option selected>Not sure</option><option>No</option></select></div>
+          <div class="field"><label>Do you have the as-built drawing?</label><select id="f_asbuilt"><option>Yes</option><option>Not sure</option><option selected>No</option></select></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>When was the system installed?</label><select id="f_installed"><option>Unknown</option><option>Before 1983</option><option>1983–1999</option><option selected>2000–2009</option><option>2010–2019</option><option>2020 or later</option></select></div>
+          <div class="field"><label>Last pump-out date</label><select id="f_pump"><option>Unknown</option><option>Within 1 year</option><option>1–3 years ago</option><option selected>3–5 years ago</option><option>5+ years ago / never</option></select></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Any known failures, backups, or repairs?</label><select id="f_failures"><option selected>None known</option><option>Minor (slow drains / occasional)</option><option>Major (backup / failure / replacement)</option></select></div>
+          <div class="field"><label>Is the proposed construction near or over the septic area?</label><select id="f_nearover"><option selected>No</option><option>Possibly</option><option>Yes</option></select></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STEP 5: AI SCREENING RESULT ===== -->
+    <section class="panel" data-step="5">
+      <div class="main-head">
+        <div><span class="eyebrow">Step 5 of 7</span><h1>Preliminary screening result</h1><p>Generated from your inputs and mapped to Chapter 62-6, F.A.C. This is a preliminary screening — not a permit determination.</p></div>
+        <div class="nav-btns"><button class="btn btn-ghost" data-go="4">&larr; Edit inputs</button><button class="btn btn-primary" data-go="6">Permit roadmap &rarr;</button></div>
+      </div>
+      <div id="screening"></div>
+      <div class="disclaimer" id="disc5"></div>
+    </section>
+
+    <!-- ===== STEP 6: PERMIT ROADMAP ===== -->
+    <section class="panel" data-step="6">
+      <div class="main-head">
+        <div><span class="eyebrow">Step 6 of 7</span><h1>Permit roadmap</h1><p>A clear path from where you are to a defensible decision. Order follows how county / DEP OSTDS review actually works.</p></div>
+        <div class="nav-btns"><button class="btn btn-ghost" data-go="5">&larr; Back</button><button class="btn btn-teal" data-go="7">Export report &rarr;</button></div>
+      </div>
+      <div class="card card-pad">
+        <div class="road">
+          <div class="road-item"><div class="road-num">1</div><div class="road-txt"><h6>Locate existing OSTDS permit / as-built</h6><p>Pull the original construction permit and as-built (Form DEP 4016) from county / DEP records or your closing documents. This anchors everything else.</p></div></div>
+          <div class="road-item"><div class="road-num">2</div><div class="road-txt"><h6>Confirm approved bedroom count / design flow</h6><p>The permitted bedroom count (or approved occupancy) sets your system's estimated design sewage flow ceiling under Chapter 62-6, F.A.C.</p></div></div>
+          <div class="road-item"><div class="road-num">3</div><div class="road-txt"><h6>Confirm tank, drainfield, reserve area, wells, easements &amp; setbacks</h6><p>Locate and protect every component and required separation before designing around them.</p></div></div>
+          <div class="road-item"><div class="road-num">4</div><div class="road-txt"><h6>Prepare a site plan showing existing septic &amp; proposed work</h6><p>Overlay the proposed improvement on the located system so conflicts are visible on paper, not discovered mid-build.</p></div></div>
+          <div class="road-item"><div class="road-num">5</div><div class="road-txt"><h6>Determine whether septic review is required before the building permit</h6><p>If estimated flow or occupancy changes, obtain the OSTDS review / modification permit <em>before</em> submitting building plans.</p></div></div>
+          <div class="road-item"><div class="road-num">6</div><div class="road-txt"><h6>If not feasible, evaluate alternatives</h6><p>Consider system modification, replacement, an alternative / performance-based system, or connecting to sewer and abandoning the OSTDS.</p></div></div>
+          <div class="road-item"><div class="road-num">7</div><div class="road-txt"><h6>Submit to the reviewing authority or a licensed professional</h6><p>Take the package to the county health department / Florida DEP, a licensed engineer, or a registered septic contractor for the official determination.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== STEP 7: EXPORT REPORT ===== -->
+    <section class="panel" data-step="7">
+      <div class="main-head">
+        <div><span class="eyebrow">Step 7 of 7</span><h1>Export report</h1><p>A shareable preliminary feasibility report you can hand to a contractor, realtor, or reviewer.</p></div>
+        <div class="nav-btns"><button class="btn btn-ghost" data-go="6">&larr; Back</button><button class="btn btn-ghost btn-sm" id="restart">Start over</button></div>
+      </div>
+      <div id="report"></div>
+      <div class="report-actions">
+        <button class="btn btn-primary" onclick="alert('Demo: PDF export would generate here.')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Download PDF</button>
+        <button class="btn btn-ghost" onclick="alert('Demo: share link for contractor.')">Share with contractor</button>
+        <button class="btn btn-ghost" onclick="alert('Demo: share link for realtor.')">Share with realtor</button>
+        <button class="btn btn-teal" onclick="alert('Demo: routes to a licensed professional in your area.')">Request professional review</button>
+      </div>
+      <div class="disclaimer" id="disc7"></div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  /* ---------------- constants ---------------- */
+  var DISCLAIMER = "MyOSTDS provides preliminary educational screening only. It is not a permitting authority and does not replace review by Florida DEP, county health department, local building department, licensed engineer, licensed septic contractor, surveyor, or other qualified professional. Final determinations depend on official records, site conditions, applicable law, and agency review.";
+  var PROJECT_LABELS = {bedroom:'Add a bedroom',living:'Add living area',pool:'Build a pool',driveway:'Add driveway / pavers',adu:'Detached structure / ADU',resale:'Sell or refinance',changeuse:'Change use / open business',sewer:'Connect to sewer / abandon septic'};
+  var DOC_TYPES = [
+    {id:'survey',name:'Survey',crit:false},
+    {id:'siteplan',name:'Site plan',crit:false},
+    {id:'building',name:'Building plans',crit:false},
+    {id:'permit',name:'Septic permit',crit:true},
+    {id:'asbuilt',name:'As-built drawing',crit:true},
+    {id:'drainfield',name:'Drainfield location sketch',crit:false},
+    {id:'proposal',name:'Contractor proposal',crit:false},
+    {id:'photos',name:'Yard / septic area photos',crit:false}
+  ];
+  var state = { project:null, files:[], uploaded:{}, aiRun:false, result:null };
+
+  var $ = function(s,r){ return (r||document).querySelector(s); };
+  var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+  var val = function(id){ var e=document.getElementById(id); return e?e.value:''; };
+
+  /* ---------------- icons ---------------- */
+  var IC = {
+    risk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+    reg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7z"/></svg>'
+  };
+  var STATUS_IC = {
+    feasible:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    review:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+    high:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+  };
+
+  /* ---------------- step navigation ---------------- */
+  var totalSteps = 7;
+  var current = 1;
+  function goStep(n){
+    current = Math.max(1, Math.min(totalSteps, n));
+    $$('.panel').forEach(function(p){ p.classList.toggle('active', +p.dataset.step === current); });
+    $$('.snav').forEach(function(s){
+      var sn = +s.dataset.step;
+      s.classList.toggle('active', sn === current);
+      s.classList.toggle('done', sn < current);
+      var num = $('.num', s);
+      num.innerHTML = (sn < current) ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : sn;
+    });
+    $('#railProg').style.width = Math.round(current/totalSteps*100) + '%';
+    if(current === 5) runScreening();
+    if(current === 7) renderReport();
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  $$('[data-go]').forEach(function(b){ b.addEventListener('click', function(){ goStep(+b.dataset.go); }); });
+  $$('.snav').forEach(function(s){ s.addEventListener('click', function(){ goStep(+s.dataset.step); }); });
+
+  /* ---------------- property selector ---------------- */
+  var propBtn = $('#propBtn'), propMenu = $('#propMenu');
+  propBtn.addEventListener('click', function(e){ e.stopPropagation(); var open=propMenu.classList.toggle('open'); propBtn.setAttribute('aria-expanded', open); });
+  document.addEventListener('click', function(){ propMenu.classList.remove('open'); propBtn.setAttribute('aria-expanded','false'); });
+  $$('.propsel-item').forEach(function(it){
+    it.addEventListener('click', function(){
+      $$('.propsel-item').forEach(function(x){ x.classList.remove('active'); });
+      it.classList.add('active');
+      var addr = it.dataset.prop, county = it.dataset.county;
+      $('#propLabel').textContent = addr;
+      $('#railProp').innerHTML = addr + '<br>' + county + ' County';
+      $('#f_address').value = addr + ', FL';
+      $('#f_county').value = county;
+    });
+  });
+
+  /* ---------------- step 1: project ---------------- */
+  $$('.type').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      $$('.type').forEach(function(b){ b.classList.remove('sel'); });
+      btn.classList.add('sel');
+      state.project = btn.dataset.type;
+      $('#s1next').disabled = false;
+    });
+  });
+
+  /* ---------------- step 3: uploads ---------------- */
+  var dz = $('#dropzone'), fi = $('#fileInput'), fl = $('#fileList');
+  dz.addEventListener('click', function(){ fi.click(); });
+  dz.addEventListener('dragover', function(e){ e.preventDefault(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', function(){ dz.classList.remove('drag'); });
+  dz.addEventListener('drop', function(e){ e.preventDefault(); dz.classList.remove('drag'); addFiles(e.dataTransfer.files); });
+  fi.addEventListener('change', function(){ addFiles(fi.files); fi.value=''; });
+
+  function extOf(name){ var m = (name||'').toLowerCase().match(/\.([a-z0-9]+)$/); return m?m[1]:''; }
+  function fmtSize(b){ if(!b && b!==0) return ''; if(b<1024) return b+' B'; if(b<1048576) return (b/1024).toFixed(0)+' KB'; return (b/1048576).toFixed(1)+' MB'; }
+  function guessCat(name){
+    var n=(name||'').toLowerCase();
+    if(/survey/.test(n)) return 'survey';
+    if(/site|plot/.test(n)) return 'siteplan';
+    if(/build|floor|arch/.test(n)) return 'building';
+    if(/permit/.test(n)) return 'permit';
+    if(/as.?built|asbuilt/.test(n)) return 'asbuilt';
+    if(/drain|field/.test(n)) return 'drainfield';
+    if(/proposal|quote|estimate|bid/.test(n)) return 'proposal';
+    if(/photo|img|jpg|jpeg|png|heic|yard/.test(n)) return 'photos';
+    return 'siteplan';
+  }
+  function addFiles(fileObjs){
+    Array.prototype.slice.call(fileObjs).forEach(function(f){
+      var ext = extOf(f.name);
+      var parseable = (['pdf','jpg','jpeg','png'].indexOf(ext) !== -1);
+      var item = { id:'f'+Date.now()+Math.random().toString(36).slice(2,6), name:f.name, size:f.size, ext:ext,
+                   cat:guessCat(f.name), status: parseable ? 'uploaded' : 'review', prog:0 };
+      state.files.push(item);
+      renderFile(item);
+      simulateProgress(item);
+    });
+    refreshChecklist();
+  }
+  function renderFile(item){
+    var row = document.createElement('div');
+    row.className='filerow'; row.id='row-'+item.id;
+    var opts = DOC_TYPES.map(function(d){ return '<option value="'+d.id+'"'+(d.id===item.cat?' selected':'')+'>'+d.name+'</option>'; }).join('') + '<option value="other"'+(item.cat==='other'?' selected':'')+'>Other</option>';
+    row.innerHTML =
+      '<div class="fic">'+IC.doc+'</div>'+
+      '<div class="fmeta"><div class="fn">'+item.name+'</div>'+
+        '<div class="fs">'+(item.ext?item.ext.toUpperCase()+' · ':'')+fmtSize(item.size)+'</div>'+
+        '<div class="fileprog"><span id="prog-'+item.id+'"></span></div></div>'+
+      '<select class="fcat" id="cat-'+item.id+'">'+opts+'</select>'+
+      '<span class="stat '+item.status+'" id="stat-'+item.id+'">'+(item.status==='uploaded'?'Uploaded':'Needs review')+'</span>'+
+      '<button class="frm" title="Remove" id="rm-'+item.id+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>';
+    fl.appendChild(row);
+    $('#cat-'+item.id).addEventListener('change', function(e){ item.cat = e.target.value; refreshChecklist(); });
+    $('#rm-'+item.id).addEventListener('click', function(){ state.files = state.files.filter(function(x){return x.id!==item.id;}); row.remove(); refreshChecklist(); });
+  }
+  function simulateProgress(item){
+    var bar = $('#prog-'+item.id);
+    var t = setInterval(function(){
+      item.prog = Math.min(100, item.prog + (12 + Math.random()*22));
+      if(bar) bar.style.width = item.prog + '%';
+      if(item.prog >= 100){ clearInterval(t); if(bar) bar.parentElement.style.opacity='.0'; }
+    }, 130);
+  }
+
+  /* checklist */
+  function renderChecklist(){
+    var c = $('#checklist'); c.innerHTML='';
+    DOC_TYPES.forEach(function(d){
+      var row = document.createElement('div');
+      row.className='chkrow'; row.id='chk-'+d.id;
+      row.innerHTML =
+        '<span class="ci">'+IC.doc+'</span>'+
+        '<span class="cn">'+(d.crit?'<span class="crit">Required</span>':'')+d.name+'</span>'+
+        '<span class="stat" id="chkstat-'+d.id+'"></span>';
+      row.addEventListener('click', function(){ fi.click(); });
+      c.appendChild(row);
+    });
+    refreshChecklist();
+  }
+  function refreshChecklist(){
+    DOC_TYPES.forEach(function(d){
+      var up = state.files.some(function(f){ return f.cat === d.id; });
+      state.uploaded[d.id] = up;
+      var row = $('#chk-'+d.id), st = $('#chkstat-'+d.id);
+      if(!row) return;
+      row.classList.toggle('up', up);
+      if(up){ st.className='stat uploaded'; st.textContent='Uploaded'; }
+      else if(d.crit){ st.className='stat missing'; st.textContent='Missing'; }
+      else { st.className='stat recommended'; st.textContent='Recommended'; }
+    });
+  }
+
+  /* ---------------- AI plan review queue ---------------- */
+  $('#runAi').addEventListener('click', function(){
+    var btn = this; btn.disabled = true; btn.textContent = 'Reviewing…';
+    var stages = $$('#aiStages .stage');
+    stages.forEach(function(s){ s.classList.remove('run','done'); $('.sd',s).innerHTML=''; });
+    $('#aiResult').classList.remove('show');
+    var i = 0;
+    function step(){
+      if(i>0){ var prev=stages[i-1]; prev.classList.remove('run'); prev.classList.add('done'); $('.sd',prev).innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'; }
+      if(i>=stages.length){ finishAi(); btn.disabled=false; btn.textContent='Re-run AI plan review'; return; }
+      var s=stages[i]; s.classList.add('run'); $('.sd',s).innerHTML='<div class="spinner"></div>';
+      i++; setTimeout(step, 720 + Math.random()*420);
+    }
+    step();
+  });
+  function finishAi(){
+    state.aiRun = true;
+    var tags=[]; var p = state.project;
+    tags.push({t:(PROJECT_LABELS[p]||'Project not selected'), flag:!p});
+    var proposed=parseInt(val('f_proposed'),10), cur=parseInt(val('f_current'),10);
+    if(proposed>cur) tags.push({t:'Bedroom increase '+cur+'→'+proposed+' detected', flag:true});
+    if(!state.uploaded.permit) tags.push({t:'Septic permit not found', flag:true});
+    if(!state.uploaded.asbuilt) tags.push({t:'As-built not found', flag:true});
+    if(val('f_drainfield')==='No') tags.push({t:'Drainfield location not provided', flag:true});
+    if(val('f_nearover')!=='No') tags.push({t:'Possible work over septic area', flag:true});
+    if(state.files.length) tags.push({t:state.files.length+' file(s) parsed', flag:false});
+    $('#aiTags').innerHTML = tags.map(function(x){ return '<span class="aiq-tag'+(x.flag?' flag':'')+'">'+x.t+'</span>'; }).join('');
+    $('#aiResult').classList.add('show');
+  }
+
+  /* ---------------- gather + evaluate ---------------- */
+  function gather(){
+    var permitAvail = (val('f_permit')==='Yes') || state.uploaded.permit;
+    var asbuiltAvail = (val('f_asbuilt')==='Yes') || state.uploaded.asbuilt;
+    return {
+      project: state.project,
+      address: val('f_address').trim(), county: val('f_county'), folio: val('f_folio'), lot: val('f_lot'),
+      current: parseInt(val('f_current'),10), proposed: parseInt(val('f_proposed'),10),
+      water: val('f_water'), sewer: val('f_sewer'), flood: val('f_flood'), bodies: val('f_bodies'),
+      tank: val('f_tank'), drainfield: val('f_drainfield'),
+      permitAvail: permitAvail, asbuiltAvail: asbuiltAvail,
+      installed: val('f_installed'), pump: val('f_pump'),
+      failures: val('f_failures'), nearover: val('f_nearover')
+    };
+  }
+
+  function evaluate(s){
+    var drivers=[], docs=[], regs=[], level=0;
+    function bump(n){ if(n>level) level=n; }
+    var bedAdd = (s.proposed||0) - (s.current||0);
+    var dfUnknown = s.drainfield === 'No';
+    var noRecords = !s.permitAvail || !s.asbuiltAvail;
+    var p = s.project;
+
+    // proposed construction over/near septic area
+    if(s.nearover === 'Yes'){ bump(2); drivers.push({t:'risk',x:'Proposed construction may cover or cross the tank, drainfield, or reserve area. Covering the drainfield unobstructed area is a recognized cause for voiding an OSTDS permit (Chapter 62-6, F.A.C.).'}); }
+    else if(s.nearover === 'Possibly'){ bump(2); drivers.push({t:'risk',x:'Proposed construction may encroach on the septic area. Exact tank/drainfield/reserve boundaries must be confirmed before any work — possible conflict as entered.'}); }
+
+    // bedroom / flow
+    if(bedAdd > 0){
+      bump(1);
+      drivers.push({t:'warn',x:'Flow/capacity review required — proposed bedrooms ('+s.proposed+') exceed current ('+s.current+'). Added bedrooms raise estimated sewage flow and require capacity verification (Chapter 62-6, F.A.C.).'});
+    }
+
+    // project specifics
+    if(p==='pool' || p==='driveway' || p==='adu' || p==='living' || p==='bedroom'){
+      if(dfUnknown && (p==='pool'||p==='driveway'||p==='adu'||p==='living')){
+        bump(1);
+        drivers.push({t:'warn',x:'Drainfield location unknown — this project cannot be sited until the tank, drainfield, and reserve area are located.'});
+      }
+    }
+    if(p==='adu'){ bump(1); drivers.push({t:'warn',x:'A detached unit / ADU adds estimated flow and bedroom load; capacity and setbacks for the new footprint must be reviewed.'}); }
+    if(p==='changeuse'){ bump(1); drivers.push({t:'warn',x:'Change of use / commercial occupancy can change estimated flow and may require an operating permit and Department review.'}); }
+    if(p==='resale' && noRecords){ bump(1); drivers.push({t:'warn',x:'Resale/refinance readiness — buyers, lenders, and inspectors typically require the OSTDS permit/as-built and a recent inspection.'}); }
+    if(p==='sewer'){ drivers.push({t:'ok',x:'Connecting to sewer removes the OSTDS load. A septic abandonment permit and proper decommissioning are required (Chapter 62-6, F.A.C.).'}); docs.push('Septic abandonment permit application'); }
+
+    // records
+    if(noRecords){
+      bump(1);
+      drivers.push({t:'risk',x:'Existing OSTDS records missing — permitted bedroom count and system capacity cannot be verified.'});
+    }
+
+    // private well
+    if(s.water === 'Private well'){ drivers.push({t:'warn',x:'Well setback sensitivity — private well on site requires well-to-system setback separation, reducing usable siting area (Chapter 62-6, F.A.C.).'}); }
+
+    // flood
+    if(s.flood === 'Yes'){ drivers.push({t:'warn',x:'Flood/high water table concern — a seasonal high water table can reduce drainfield performance and affect siting/elevation.'}); }
+
+    // failures
+    if(s.failures === 'Major (backup / failure / replacement)'){ bump(2); drivers.push({t:'risk',x:'Known system failure / backup history — adding load to a system with a failure record is high risk until the system is evaluated.'}); }
+    else if(s.failures === 'Minor (slow drains / occasional)'){ bump(1); drivers.push({t:'warn',x:'Minor symptoms reported (slow drains / occasional) — have the system inspected before adding any load.'}); }
+
+    // ----- missing documents -----
+    if(!s.permitAvail) docs.push('Original OSTDS construction permit (Form DEP 4016)');
+    if(!s.asbuiltAvail) docs.push('As-built drawing of the installed system');
+    if(s.tank === 'No') docs.push('Verified septic tank location / site plan');
+    if(dfUnknown) docs.push('Verified drainfield & reserve-area location');
+    if(s.flood === 'Unknown') docs.push('Flood zone / FEMA determination');
+    if(s.bodies === 'Unknown') docs.push('Survey / plat showing wells, easements & water bodies');
+
+    // ----- regulatory considerations -----
+    regs.push('Permitted bedroom count sets the system\u2019s estimated design sewage flow (Chapter 62-6, F.A.C.).');
+    regs.push('Tank, drainfield, and reserve/replacement area must be located and protected from cover or vehicle loading.');
+    if(s.water==='Private well' || s.bodies!=='No') regs.push('Setback separations apply to wells, surface water, wetlands, and easements.');
+    if(p==='changeuse') regs.push('Change of use or commercial sewage may trigger an operating permit requirement.');
+    if(p==='sewer') regs.push('System abandonment requires a permit and proper decommissioning.');
+    regs.push('A construction permit is required before installing, repairing, modifying, or abandoning any portion of the system.');
+
+    // ----- confidence -----
+    var conf=100;
+    if(!s.permitAvail) conf-=18; if(!s.asbuiltAvail) conf-=14;
+    if(s.tank==='No') conf-=10; else if(s.tank==='Approximate') conf-=4;
+    if(dfUnknown) conf-=12; else if(s.drainfield==='Approximate') conf-=5;
+    if(s.flood==='Unknown') conf-=6; if(s.bodies==='Unknown') conf-=6;
+    if(!s.address) conf-=6; if(!p) conf-=10;
+    conf=Math.max(28, Math.min(99, conf));
+    var confLabel = conf>=78?'High':conf>=55?'Moderate':'Low';
+
+    if(level===0 && !drivers.some(function(d){return d.t==='risk'||d.t==='warn';})){
+      drivers.unshift({t:'ok',x:'No major capacity, setback, or siting red flags detected from the information entered.'});
+    }
+    var STATUS={0:{label:'Likely Feasible',tier:'feasible'},1:{label:'Needs Review',tier:'review'},2:{label:'High Risk / Likely Not Feasible As Entered',tier:'high'}};
+    var WHY={
+      0:'As entered, the project does not appear to change permitted flow or conflict with your septic components. Verifying records and component locations will firm up this read.',
+      1:'One or more factors \u2014 a flow/occupancy change, an unverified component, or missing records \u2014 mean this should be reviewed before you commit to plans or contractors. "Needs Review" is common and usually resolvable.',
+      2:'As entered, the project likely conflicts with the septic system or its protected area, or the system has a failure history. Proceeding without changes risks damaging the system, voiding the OSTDS permit, or stalling the building permit.'
+    };
+    var NEXT={
+      0:'Confirm your permitted bedroom count and exact component locations, then proceed with your building permit application.',
+      1:'Request a septic (OSTDS) review or a licensed contractor/engineer evaluation before submitting building plans \u2014 not after.',
+      2:'Locate your tank and drainfield precisely, then redesign around them or evaluate system modification, replacement, an alternative system, or sewer connection with a licensed professional.'
+    };
+    docs = docs.filter(function(d,i){ return docs.indexOf(d)===i; });
+    return { level:level, statusLabel:STATUS[level].label, tier:STATUS[level].tier, conf:conf, confLabel:confLabel, drivers:drivers, docs:docs, regs:regs, why:WHY[level], next:NEXT[level] };
+  }
+
+  /* ---------------- render screening ---------------- */
+  function liRows(arr){ return arr.map(function(d){ return '<div class="li '+d.t+'">'+(IC[d.t]||IC.warn)+'<span>'+d.x+'</span></div>'; }).join(''); }
+  function runScreening(){
+    var s = gather();
+    var r = evaluate(s);
+    state.result = r; state.gathered = s;
+    var docRows = r.docs.length ? r.docs.map(function(d){ return '<div class="li doc">'+IC.doc+'<span>'+d+'</span></div>'; }).join('')
+      : '<div class="li ok">'+IC.ok+'<span>No additional documents flagged — your file looks complete for a preliminary read.</span></div>';
+    var regRows = r.regs.map(function(x){ return '<div class="li reg">'+IC.reg+'<span>'+x+'</span></div>'; }).join('');
+    $('#screening').innerHTML =
+      '<div class="result">'+
+        '<div class="result-top '+r.tier+'">'+
+          '<div class="rstatus"><div class="dot">'+STATUS_IC[r.tier]+'</div>'+
+            '<div><div class="rl">Preliminary feasibility status</div><div class="rv">'+r.statusLabel+'</div>'+
+            '<div style="font-size:12.5px;color:var(--muted);margin-top:6px">'+(PROJECT_LABELS[s.project]||'No project selected')+' · '+(s.address||'property')+'</div></div></div>'+
+          '<div class="rconf"><div class="cl">Confidence level</div><div class="cv">'+r.confLabel+' · '+r.conf+'%</div><div class="cbar"><span style="width:'+r.conf+'%"></span></div></div>'+
+        '</div>'+
+        '<div class="result-body">'+
+          '<div class="rblock"><h5>Main risk drivers</h5>'+liRows(r.drivers)+'</div>'+
+          '<div class="rblock"><h5>Missing documents</h5>'+docRows+'</div>'+
+          '<div class="rblock full"><h5>Regulatory considerations · Chapter 62-6, F.A.C.</h5>'+regRows+'</div>'+
+          '<div class="rblock full"><h5>Recommended next action</h5><div class="rnext"><div class="lbl">Do this next</div><div class="txt">'+r.next+'</div></div></div>'+
+        '</div>'+
+      '</div>';
+    $('#disc5').innerHTML = '<strong>Disclaimer.</strong> ' + DISCLAIMER;
+  }
+
+  /* ---------------- render report ---------------- */
+  function renderReport(){
+    if(!state.result) runScreening();
+    var r = state.result, s = state.gathered || gather();
+    var uploadedNames = state.files.length ? state.files.map(function(f){ var d=DOC_TYPES.filter(function(x){return x.id===f.cat;})[0]; return (d?d.name:'Document')+' — '+f.name; }) : ['No documents uploaded'];
+    var docList = uploadedNames.map(function(n){ return '<div class="li doc">'+IC.doc+'<span>'+n+'</span></div>'; }).join('');
+    var driverList = r.drivers.map(function(d){ return '<div class="li '+d.t+'">'+(IC[d.t]||IC.warn)+'<span>'+d.x+'</span></div>'; }).join('');
+    var missList = r.docs.length ? r.docs.map(function(d){ return '<div class="li doc">'+IC.doc+'<span>'+d+'</span></div>'; }).join('') : '<div class="li ok">'+IC.ok+'<span>No critical documents flagged.</span></div>';
+    $('#report').innerHTML =
+      '<div class="report">'+
+        '<div class="report-head">'+
+          '<div><div class="rh-eye">MyOSTDS Preliminary Feasibility Report</div>'+
+          '<h3>'+(PROJECT_LABELS[s.project]||'Project')+'</h3>'+
+          '<div class="rh-meta">'+(s.address||'—')+' · '+s.county+' County · Folio '+(s.folio||'—')+' · Generated '+new Date().toLocaleDateString()+'</div></div>'+
+          '<div class="report-badge">'+r.statusLabel+'</div>'+
+        '</div>'+
+        '<div class="report-body">'+
+          '<div class="rsec"><h5>Property summary</h5><div class="kv">'+
+            '<div><div class="k">Address</div><div class="v">'+(s.address||'—')+'</div></div>'+
+            '<div><div class="k">County</div><div class="v">'+s.county+'</div></div>'+
+            '<div><div class="k">Folio</div><div class="v">'+(s.folio||'—')+'</div></div>'+
+            '<div><div class="k">Lot size</div><div class="v">'+(s.lot||'—')+'</div></div>'+
+            '<div><div class="k">Water source</div><div class="v">'+s.water+'</div></div>'+
+            '<div><div class="k">Flood-prone</div><div class="v">'+s.flood+'</div></div>'+
+          '</div></div>'+
+          '<div class="rsec"><h5>Project summary</h5><div class="kv">'+
+            '<div><div class="k">Project type</div><div class="v">'+(PROJECT_LABELS[s.project]||'Not selected')+'</div></div>'+
+            '<div><div class="k">Bedrooms</div><div class="v">'+s.current+' → '+s.proposed+'</div></div>'+
+            '<div><div class="k">Tank location</div><div class="v">'+s.tank+'</div></div>'+
+            '<div><div class="k">Drainfield location</div><div class="v">'+s.drainfield+'</div></div>'+
+            '<div><div class="k">OSTDS permit on hand</div><div class="v">'+(s.permitAvail?'Yes':'No / unconfirmed')+'</div></div>'+
+            '<div><div class="k">As-built on hand</div><div class="v">'+(s.asbuiltAvail?'Yes':'No / unconfirmed')+'</div></div>'+
+          '</div></div>'+
+          '<div class="rsec"><h5>Uploaded documents</h5>'+docList+'</div>'+
+          '<div class="rsec"><h5>Feasibility status &amp; confidence</h5><div class="kv">'+
+            '<div><div class="k">Preliminary status</div><div class="v">'+r.statusLabel+'</div></div>'+
+            '<div><div class="k">Confidence</div><div class="v">'+r.confLabel+' · '+r.conf+'%</div></div></div></div>'+
+          '<div class="rsec"><h5>Risk drivers</h5>'+driverList+'</div>'+
+          '<div class="rsec"><h5>Missing items</h5>'+missList+'</div>'+
+          '<div class="rsec"><h5>Recommended next steps</h5><div class="rnext"><div class="lbl">Do this next</div><div class="txt">'+r.next+'</div></div></div>'+
+          '<div class="disclaimer"><strong>Disclaimer.</strong> '+DISCLAIMER+'</div>'+
+        '</div>'+
+      '</div>';
+    $('#disc7').innerHTML = '<strong>Disclaimer.</strong> ' + DISCLAIMER;
+  }
+
+  /* ---------------- restart ---------------- */
+  $('#restart').addEventListener('click', function(){
+    state.project=null; state.files=[]; state.uploaded={}; state.aiRun=false; state.result=null;
+    $$('.type').forEach(function(b){ b.classList.remove('sel'); });
+    $('#s1next').disabled=true; fl.innerHTML=''; refreshChecklist();
+    $$('#aiStages .stage').forEach(function(s){ s.classList.remove('run','done'); $('.sd',s).innerHTML=''; });
+    $('#aiResult').classList.remove('show');
+    goStep(1);
+  });
+
+  /* ---------------- init ---------------- */
+  renderChecklist();
+  goStep(1);
+})();
+</script>
+</body>
+</html>
